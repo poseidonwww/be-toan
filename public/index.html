@@ -369,6 +369,10 @@ const FIG=[
  ['<polygon points="60,8 8,92 112,92"/><line x1="60" y1="8" x2="42" y2="92"/><line x1="60" y1="8" x2="78" y2="92"/>',6],
  ['<polygon points="60,8 8,92 112,92"/><line x1="34" y1="50" x2="86" y2="50"/>',2],
  ['<rect x="10" y="20" width="100" height="60"/><line x1="10" y1="80" x2="60" y2="20"/><line x1="60" y1="20" x2="110" y2="80"/>',3],
+ ['<polygon points="60,8 8,92 112,92"/><polyline points="34,50 86,50 60,92 34,50"/>',5],
+ ['<polygon points="60,8 8,92 112,92"/><line x1="60" y1="8" x2="60" y2="92"/><line x1="34" y1="50" x2="86" y2="50"/>',6],
+ ['<polygon points="20,10 100,10 20,90 100,90"/>',2],
+ ['<polygon points="10,45 60,8 110,45"/><rect x="20" y="45" width="80" height="47"/>',1],
 ];
 
 
@@ -385,7 +389,10 @@ const G={
    ()=>{const d=ri(1,5);return[`Lấy số lớn nhất có một chữ số trừ đi ${d} thì được kết quả là:`,9-d,near(9-d)]},
    ()=>['Lấy số nhỏ nhất có một chữ số cộng với số lớn nhất có một chữ số thì được kết quả là:',9,[10,0,8]],
    ()=>{const x=ri(1,M-1);return[`Số liền sau của số ${x} là:`,x+1,[x-1,x+2<=M?x+2:x-2,x]]},
-   ()=>{const x=ri(2,M);return[`Số liền trước của số ${x} là:`,x-1,[x+1<=M?x+1:x-3,x,Math.max(0,x-2)]]}];const [q,a,d]=pick(B)();return mcq(q,a,d)}},
+   ()=>{const x=ri(2,M);return[`Số liền trước của số ${x} là:`,x-1,[x+1<=M?x+1:x-3,x,Math.max(0,x-2)]]},
+   ()=>{const x=ri(0,M-2);return[`Số ở giữa hai số ${x} và ${x+2} là:`,x+1,[x,x+2,x+3<=M?x+3:Math.max(0,x-1)]]},
+   ()=>{const x=ri(0,M);return[`Số ${x} là số có mấy chữ số?`,x<10?'1 chữ số':'2 chữ số',[x<10?'2 chữ số':'1 chữ số','3 chữ số']]},
+   ()=>{const n=shuf([...Array(Math.min(M,9)+1).keys()]).slice(0,4),b=rand()<.5;return[`Trong các số ${n.join('; ')}, số ${b?'bé':'lớn'} nhất là:`,b?Math.min(...n):Math.max(...n),n]}];const [q,a,d]=pick(B)();return mcq(q,a,d)}},
  m_day:{n:'Dãy số',g(){const st=pick([1,1,2]),inc=rand()<.6,len=5,sp=st*(len-1);const s0=inc?ri(0,M-sp):ri(sp,M);const seq=Array.from({length:len},(_,i)=>inc?s0+i*st:s0-i*st);const h=ri(1,len-2);
    return mcq(`Cho dãy số ${seq.map((v,i)=>i==h?'.....':v).join('; ')}. Số thích hợp điền vào chỗ chấm là:`,seq[h],near(seq[h]))}},
  m_sx:{n:'Sắp xếp số',g(){const n=ri(4,5),nums=shuf([...Array(M+1).keys()]).slice(0,n),up=rand()<.5;const so=nums.slice().sort((a,b)=>up?a-b:b-a);const j=a=>a.join('; ');const sw=i=>{const c=so.slice();[c[i],c[i+1]]=[c[i+1],c[i]];return j(c)};
@@ -641,15 +648,18 @@ const TAGN={m:'Ôn lại',mid:'Luyện',new:'Dạng mới',h:'Thử thách · c�
 
 
 let ses=null,QS=[],scr='map',sel=null;
-function genQ(g,i,o=ses){rand=seeded(o.seed+i*7919+((o.rep||{})[i]|0)*104729);M=o.max;const q=G[g].g();q.g=g;q.part=g[0]=='m'?1:2;rand=Math.random;return q}
+function genQ(g,i,o=ses,k=0){rand=seeded(o.seed+i*7919+((o.rep||{})[i]|0)*104729+k*15485863);M=o.max;const q=G[g].g();q.g=g;q.part=g[0]=='m'?1:2;rand=Math.random;return q}
 function makePlan(ses){rand=seeded(ses.seed);M=ses.max;let list=[];
   if(ses.mode=='day'){const p=dailyPlan();ses.tags=p.map(x=>x.t);list=p.map(x=>x.g)}
   else if(ses.mode=='st'){const gs=NODES[ses.node].g;for(let i=0;i<6;i++)list.push(gs[i%gs.length]);list=shuf(list)}
   else{const full=ses.mode=='exam'||NODES[ses.node].b==2;const pool=full?Object.keys(G):gensUpTo(ses.node);const m=shuf(pool.filter(g=>g[0]=='m')),w=shuf(pool.filter(g=>g[0]=='w'));
     const nm=full?8:4,nw=full?7:3;for(let i=0;i<nm;i++)list.push(m[i%m.length]);for(let i=0;i<nw;i++)list.push(w[i%w.length])}
   rand=Math.random;return list}
-function build(){if(!ses.plan)ses.plan=makePlan(ses);QS=ses.plan.map((g,i)=>genQ(g,i));if(!ses.st)ses.st=QS.map(()=>({v:[],sel:0}))}
-function start(mode,node){ses={mode,node,seed:(Math.random()*2**31)|0,max:S.max,i:0};build();{const ex=isExam(),m=ex?(S.tmrE??35)*(QS.length>=15?1:QS.length/15):(S.tmrP??1.5)*QS.length;if(m>0)ses.tm={a:Date.now(),m:Math.max(3,Math.round(m))}}scr='play';S.cur=ses;save();render()}
+const qC=q=>q.g+'|'+q.q.replace(/\d+/g,'#');const qKey=q=>q.k=='m'?q.g+'|'+q.q+'|'+q.vis:JSON.stringify({...q,a:0,opts:q.opts&&[...q.opts].sort()});
+function genU(o,i,arr){o.dk=o.dk||[];if(o.dk[i]!=null)return genQ(o.plan[i],i,o,o.dk[i]);const ks=new Set(arr.filter((x,j)=>x&&j!=i).map(qKey));const cs=new Set(arr.filter((x,j)=>x&&j!=i&&x.k=='m').map(qC));let q,k=0;for(;k<10;k++){q=genQ(o.plan[i],i,o,k);if(!ks.has(qKey(q))&&!(q.k=='m'&&cs.has(qC(q))))break}if(k==10)for(k=0;k<40;k++){q=genQ(o.plan[i],i,o,k);if(!ks.has(qKey(q)))break}if(k==40){k=0;q=genQ(o.plan[i],i,o,0)}o.dk[i]=k;return q}
+function genAll(o){if(o.v!=2)return o.plan.map((g,i)=>genQ(g,i,o));const a=[];o.plan.forEach((g,i)=>a[i]=genU(o,i,a));return a}
+function build(){if(!ses.plan)ses.plan=makePlan(ses);QS=genAll(ses);if(!ses.st)ses.st=QS.map(()=>({v:[],sel:0}))}
+function start(mode,node){ses={mode,node,seed:(Math.random()*2**31)|0,max:S.max,i:0,v:2};build();{const ex=isExam(),m=ex?(S.tmrE??35)*(QS.length>=15?1:QS.length/15):(S.tmrP??1.5)*QS.length;if(m>0)ses.tm={a:Date.now(),m:Math.max(3,Math.round(m))}}scr='play';S.cur=ses;save();render()}
 
 
 let ac;function tone(ok,cb=0){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;(ok?(cb>=3?[523,659,784,1046,1318,1568]:[523,659,784,1046]):[311,247]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
@@ -670,7 +680,7 @@ function doCheck(quiet){const q=QS[ses.i],s=ses.st[ses.i];if(!filled(q,s)){if(qu
   if(s.first==null){s.first=k/res.length;s.sc=s.first;s.sec=Math.min(600,Math.round((Date.now()-(s.t0||Date.now()))/1000));
     const r=S.rec[q.g]=S.rec[q.g]||[];r.push({d:Date.now(),a:s.first,s:s.sec});if(r.length>80)r.splice(0,r.length-80);
     S.days[today()]=(S.days[today()]||0)+1;{const qd=QD();if(s.first===1){qd.cur=(qd.cur|0)+1;if(!(s.hl>0))qd.nh=(qd.nh|0)+1}else qd.cur=0;qd.best=Math.max(qd.best|0,qd.cur);qd.g=qd.g||{};qd.g[q.g]=(qd.g[q.g]|0)+1;ses.combo=s.first===1?(ses.combo|0)+1:0}
-    if(ses.mode=='day'){ses.wr=s.first<.75?(ses.wr|0)+1:0;if(ses.wr>=2){const j=QS.findIndex((x,jj)=>jj>ses.i&&ses.st[jj].first==null&&ses.tags[jj]!='m'&&ses.tags[jj]!='easy');if(j>0){ses.plan[j]=easier(j);ses.tags[j]='easy';ses.rep=ses.rep||{};ses.rep[j]=(ses.rep[j]|0)+1;QS[j]=genQ(ses.plan[j],j);ses.st[j]={v:[],sel:0};ses.wr=0}}}}
+    if(ses.mode=='day'){ses.wr=s.first<.75?(ses.wr|0)+1:0;if(ses.wr>=2){const j=QS.findIndex((x,jj)=>jj>ses.i&&ses.st[jj].first==null&&ses.tags[jj]!='m'&&ses.tags[jj]!='easy');if(j>0){ses.plan[j]=easier(j);ses.tags[j]='easy';ses.rep=ses.rep||{};ses.rep[j]=(ses.rep[j]|0)+1;if(ses.dk)ses.dk[j]=null;QS[j]=ses.v==2?genU(ses,j,QS):genQ(ses.plan[j],j);ses.st[j]={v:[],sel:0};ses.wr=0}}}}
   if(all)s.sc=Math.max(s.sc||0,.5);if(quiet)return;
   s.msg=all?['ok',PRAISE[Math.random()*PRAISE.length|0]+(s.retry?' Lần này con làm đúng hết rồi.':'')]:['no',q.k=='m'?'Chưa đúng rồi. Con thử lại nhé!':`Đúng ${k}/${res.length}. Con xem lại các ô màu đỏ nhé!`];
   tone(all,s.first===1&&!s.retry?ses.combo|0:0);if(all&&!s.retry&&q.k!='m')party();save();render();if(all)pop()}
@@ -1054,8 +1064,8 @@ function dsRow(t){let m;
   if(m=t.match(/^Số (nhỏ|lớn) nhất có một chữ số là (\d+)\./)){const r=m[1]=='nhỏ'?0:9;return{h1:`Các số có một chữ số là 0, 1, 2, …, 9. Số ${m[1]} nhất là số nào?`,st:[`Các số có một chữ số: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9.`,`Số ${m[1]} nhất là ${r}.`,+m[2]===r?`Câu này nói ${m[2]}, đúng, ghi Đ.`:`Câu này nói ${m[2]}, sai, ghi S.`],vis:NL(rng(0,9,'mr',{[r]:'ma'}),'Các số có một chữ số được tô màu.')}}
   if(m=t.match(/^Có (\d+) số lớn hơn (\d+) và nhỏ hơn (\d+)/)){const a=+m[2],b=+m[3],c=b-a-1,L=[];for(let i=a+1;i<b;i++)L.push(i);return{h1:`Những số nào nằm giữa ${a} và ${b}? Không tính ${a} và ${b}. Đếm xem có mấy số.`,st:[`Các số lớn hơn ${a} và nhỏ hơn ${b}: ${L.join(', ')}.`,`Có ${c} số.`,+m[1]===c?`Câu này nói ${m[1]}, đúng, ghi Đ.`:`Câu này nói ${m[1]}, sai, ghi S.`],vis:NL(rng(a+1,b-1,'mr',{[a]:'mb',[b]:'mb'}),`Các số nằm giữa ${a} và ${b} được tô màu.`)}}
   m=t.match(/^(.+?) (>|<|=) (.+)$/);const c=cmpSteps(m[1],m[3]);return{h1:`Tính bên trái, tính bên phải, rồi xem dấu ${m[2]} có đúng không.`,st:[...c.st.slice(0,2),`Dấu đúng là ${c.g}. Câu này ghi ${m[2]}, ${c.g==m[2]?'đúng, ghi Đ.':'sai, ghi S.'}`],vis:c.vis}}
-const TRI=[[[20,10,100,10,20,90],[100,10,100,90,20,90]],[[60,8,8,92,60,92],[60,8,60,92,112,92]],[[60,8,8,92,42,92],[60,8,42,92,78,92],[60,8,78,92,112,92]],[[60,8,34,50,86,50]],[[10,20,60,20,10,80],[10,80,60,20,110,80],[60,20,110,20,110,80]]];
-const TRI_BIG=[[],[[60,8,8,92,112,92]],[[60,8,8,92,78,92],[60,8,42,92,112,92],[60,8,8,92,112,92]],[[60,8,8,92,112,92]],[]];
+const TRI=[[[20,10,100,10,20,90],[100,10,100,90,20,90]],[[60,8,8,92,60,92],[60,8,60,92,112,92]],[[60,8,8,92,42,92],[60,8,42,92,78,92],[60,8,78,92,112,92]],[[60,8,34,50,86,50]],[[10,20,60,20,10,80],[10,80,60,20,110,80],[60,20,110,20,110,80]],[[60,8,34,50,86,50],[34,50,8,92,60,92],[86,50,60,92,112,92],[34,50,86,50,60,92]],[[60,8,34,50,60,50],[60,8,60,50,86,50]],[[20,10,100,10,60,50],[60,50,20,90,100,90]],[[10,45,60,8,110,45]]];
+const TRI_BIG=[[],[[60,8,8,92,112,92]],[[60,8,8,92,78,92],[60,8,42,92,112,92],[60,8,8,92,112,92]],[[60,8,8,92,112,92]],[],[[60,8,8,92,112,92]],[[60,8,34,50,86,50],[60,8,8,92,60,92],[60,8,60,92,112,92],[60,8,8,92,112,92]],[],[]];
 const TC=['#ff6b4a','#2f9be8','#ffb020','#7c5cff','#1fae5b','#ff6fb5'];
 const triSvg=(f,t,c)=>`<svg class="fig" style="width:120px" viewBox="0 0 120 100"><polygon points="${t.join(' ')}" style="fill:${c};opacity:.8;stroke:none"/>${FIG[f][0]}</svg>`;
 function pyrSolve(P){const V=P.V,known=new Set(Object.keys(V).filter(k=>!P.hide.includes(k))),st=[];const R=[['m0','b0','b1'],['m1','b1','b2'],['t','m0','m1']];const N={m0:'ô giữa bên trái',m1:'ô giữa bên phải',t:'ô trên cùng',b0:'ô dưới bên trái',b1:'ô dưới ở giữa',b2:'ô dưới bên phải'};
@@ -1070,6 +1080,9 @@ function hb(q,fr=0,s){const g=q.g,T=plainQ(q),A=q.k=='m'?q.opts[q.a]:'';let m;
     if(m=q.q.match(/^Lấy số lớn nhất có một chữ số trừ đi (\d+)/)){const d=+m[1];return{sub:'maxm',h1:`Số lớn nhất có một chữ số là số nào? Lấy số đó bớt đi ${d}.`,vis:frame(9,'-',d),st:['Số lớn nhất có một chữ số là 9.',`9 − ${d} = ${9-d}.`,`Vậy kết quả là ${9-d}.`]}}
     if(/nhỏ nhất có một chữ số cộng với số lớn nhất/.test(q.q))return{sub:'mm',h1:'Số có một chữ số là các số từ 0 đến 9. Số nào bé nhất? Số nào lớn nhất? Rồi cộng hai số đó lại.',vis:NL(rng(1,8,'mr',{0:'ma',9:'mb'}),'Số đứng đầu (cam) là số nhỏ nhất, số đứng cuối (xanh) là số lớn nhất có một chữ số.'),st:['Số nhỏ nhất có một chữ số là 0.','Số lớn nhất có một chữ số là 9.','0 + 9 = 9.','Vậy kết quả là 9.'],alt:{q:'Lấy số nhỏ nhất có một chữ số cộng với 5 thì được kết quả là:',a:'5',st:['Số nhỏ nhất có một chữ số là 0.','0 + 5 = 5. Số nào cộng với 0 cũng bằng chính nó.','Vậy kết quả là 5.']}};
     if(m=q.q.match(/Số liền sau của số (\d+)/)){const x=+m[1];return{sub:'next',h1:`Trên tia số, số nào đứng ngay bên phải số ${x}?`,vis:NL({[x]:'ma'},`Tìm số ${x} (cam). Số liền sau đứng ngay bên phải, nhiều hơn 1.`),st:[`Số liền sau là số đứng ngay sau, thêm 1.`,`${x} + 1 = ${x+1}.`,`Vậy số liền sau của ${x} là ${x+1}.`]}}
+    if(m=q.q.match(/^Số ở giữa hai số (\d+) và (\d+)/)){const x=+m[1],y=+m[2];return{sub:'mid',h1:`Trên tia số, số nào đứng giữa ${x} và ${y}?`,vis:NL({[x]:'ma',[y]:'ma'},`Hai số ${x} và ${y} được tô màu. Số nằm giữa hai số đó là số nào?`),st:[`${x} thêm 1 là ${x+1}.`,`${x+1} thêm 1 là ${y}.`,`Vậy số ở giữa ${x} và ${y} là ${x+1}.`]}}
+    if(m=q.q.match(/^Số (\d+) là số có mấy chữ số/)){const x=+m[1];return{sub:'dg',h1:`Khi viết số ${x}, con phải viết mấy chữ số?`,vis:NL(rng(0,9,'mr'),`Các số từ 0 đến 9 (tô màu) là số có một chữ số. Con tìm số ${x} trên tia số nhé.`),st:x<10?[`Số ${x} chỉ viết bằng một chữ số: ${x}.`,'Các số từ 0 đến 9 đều là số có một chữ số.',`Vậy ${x} là số có 1 chữ số.`]:[`Số ${x} viết bằng hai chữ số: ${String(x).split('').join(' và ')}.`,`Vậy ${x} là số có 2 chữ số.`]}}
+    if(m=q.q.match(/^Trong các số (.+?), số (bé|lớn) nhất/)){const n=m[1].split('; ').map(Number),b=m[2]=='bé',so=n.slice().sort((u,v)=>u-v),r=b?so[0]:so[so.length-1];return{sub:'ext'+m[2],h1:`Con tìm các số ${n.join(', ')} trên tia số. Số nào đứng ${b?'đầu tiên, bên trái nhất':'cuối cùng, bên phải nhất'}?`,vis:NL(Object.fromEntries(n.map(v=>[v,'ma'])),'Các số trong câu được tô màu trên tia số.'),st:[`Xếp các số từ bé đến lớn: ${so.join('; ')}.`,`Số ${m[2]} nhất là ${r}.`],alt:{q:`Trong các số 7; 2; 5, số ${m[2]} nhất là:`,a:b?'2':'7',st:['Xếp các số từ bé đến lớn: 2; 5; 7.',`Số ${m[2]} nhất là ${b?2:7}.`]}}}
     if(m=q.q.match(/Số liền trước của số (\d+)/)){const x=+m[1];return{sub:'prev',h1:`Trên tia số, số nào đứng ngay bên trái số ${x}?`,vis:NL({[x]:'ma'},`Tìm số ${x} (cam). Số liền trước đứng ngay bên trái, ít hơn 1.`),st:[`Số liền trước là số đứng ngay trước, bớt 1.`,`${x} − 1 = ${x-1}.`,`Vậy số liền trước của ${x} là ${x-1}.`]}}
     break;
   case'm_day':{const seq=q.q.match(/Cho dãy số (.+?)\. Số/)[1].split('; ');const h=seq.indexOf('.....'),n=seq.map(Number);let i=h>=2?h-2:h+1;const a=n[i],b=n[i+1],st=Math.abs(b-a),inc=b>a,p=h>0?n[h-1]:null,x=inc?(p!=null?p+st:n[1]-st):(p!=null?p-st:n[1]+st);
@@ -1093,7 +1106,7 @@ function hb(q,fr=0,s){const g=q.g,T=plainQ(q),A=q.k=='m'?q.opts[q.a]:'';let m;
   case'm_loi':case'w_loi':{const t=g=='m_loi'?q.q:q.d[Math.min(fr,q.d.length-1)][0];const n=nums(t),minus=/còn lại/.test(t);const ex=n.join(minus?' - ':' + '),c=calc(ex);const u=g=='m_loi'?' '+A.replace(/^\d+\s*/,''):'';
     return{sub:g+minus+n.length,h1:`Bài toán hỏi "${minus?'còn lại':'tất cả'}". ${minus?'Bớt đi thì làm phép trừ':'Gộp lại thì làm phép cộng'}. Con lấy số nào ${minus?'trừ':'cộng'} số nào?`,vis:n.length==2?frame(n[0],minus?'-':'+',n[1]):NL({[n[0]]:'ma',[c.v]:'mb'},`Bắt đầu từ ${n[0]}, ${minus?'đếm lùi':'đếm thêm'} hai lần.`),
       st:[`Bài cho biết: ${n.join(', ')}.`,`Hỏi "${minus?'còn lại':'tất cả'}" nên làm phép ${minus?'trừ':'cộng'}.`,...c.st.map(x=>x+'.'),`Đáp số: ${c.v}${u}.`]}}
-  case'm_tg':{const f=FIG.findIndex(x=>q.vis.includes(x[0]));const sm=TRI[f],bg=TRI_BIG[f];
+  case'm_tg':{const f=FIG.findIndex(x=>q.vis.endsWith(x[0]+'</svg>'));const sm=TRI[f],bg=TRI_BIG[f];
     return{sub:'tg',h1:'Con đếm các tam giác nhỏ trước. Sau đó tìm xem có tam giác to nào ghép từ 2 hay 3 hình nhỏ không.',vis:`<p style="margin:6px 0">Các tam giác nhỏ được tô màu. Còn tam giác to nào không?</p><div class="nums">${sm.map((t,i)=>triSvg(f,t,TC[i])).join('')}</div>`,
       st:[`Tam giác nhỏ: ${sm.length} hình.`,bg.length?`Tam giác to ghép lại: ${bg.length} hình.`:'Không có tam giác to ghép từ các hình nhỏ.',`Tất cả: ${sm.length}${bg.length?' + '+bg.length:''} = ${FIG[f][1]} hình tam giác.`],stv:`<div class="nums">${[...sm,...bg].map((t,i)=>triSvg(f,t,TC[i%6])).join('')}</div>`}}
   case'w_tinh':case'w_dien':case'w_ss':case'w_dau':case'w_ds':{const R=rowsOf(q),i=s&&s.row!=null?Math.min(s.row,R.length-1):focusRow(q,s,R),t=R[i].t,pre=R.length>1?`Dòng ${i+1}: ${SE(g=='w_ds'?t.replace(/\s*□\s*/g,' ').trim().replace(/\.$/,''):t)}. `:'';
@@ -1141,9 +1154,9 @@ function answerText(q){if(q.k=='d')return`Giỏ có ${q.N} ${q.nm}`;if(q.k=='m')
   if(q.g=='w_lap')return'4 phép tính: '+[0,1,2,3].map(r=>q.slots.slice(r*4,r*4+4).map(x=>x.a).join(' ').replace(/^(\S+ \S+ \S+) /,'$1 = ')).join(' ; ')+' (thứ tự nào cũng được)';
   if(q.slots.length&&q.g.match(/w_hinh|w_loi/))return[0,1].map(r=>q.slots.slice(r*4,r*4+4).map(x=>x.a).join(' ').replace(/^(\S+ \S+ \S+) /,'$1 = ')).join(' ; ')+(q.g=='w_hinh'||q.g=='w_loi'?' (phép cộng đổi chỗ hai số cũng đúng)':'');
   const multi=q.chk||q.slots.some(x=>x.ok);return q.slots.map(x=>x.a).join(' ; ')+(multi&&q.g!='w_hinh'?' (hoặc đáp án đúng khác)':'')}
-function newPrint(mode){let code;do code=String(ri(1000,9999));while(S.prints[code]);const e={mode,seed:(Math.random()*2**31)|0,max:S.max,d:Date.now()};e.plan=makePlan(e);S.prints[code]=e;
+function newPrint(mode){let code;do code=String(ri(1000,9999));while(S.prints[code]);const e={mode,seed:(Math.random()*2**31)|0,max:S.max,d:Date.now(),v:2};e.plan=makePlan(e);pQS(e);S.prints[code]=e;
   const ks=Object.keys(S.prints).sort((a,b)=>S.prints[a].d-S.prints[b].d);while(ks.length>20)delete S.prints[ks.shift()];save();printView=code;scr='sheet';render()}
-const pQS=e=>e.plan.map((g,i)=>genQ(g,i,e));
+const pQS=e=>genAll(e);
 function pBody(q){if(q.k=='d'){const it=n=>Array.from({length:n},()=>`<i>${fe(q.e)}</i>`).join('');if(q.f==0)return`<div class="pic"><span class="grp" style="--c:5">${it(q.tot)}</span></div>`;return`<div class="pic"><span class="grp pbk" style="--c:5"><b class="pbl">Giỏ</b>${it(q.pre)}${q.f==1?'<i style="width:'+((q.N-q.pre)*34)+'px"></i>':''}</span></div>`}if(q.k=='m')return(q.vis||'')+`<div class="popts">${q.opts.map((o,i)=>`<span><b>${'ABCD'[i]}.</b> ${F(esc(o))}</span>`).join('')}</div>`;
   if(q.k=='w')return F(q.h).replace(/§(\d+)§/g,'<span class="pb"></span>');
   if(q.k=='o')return`<div class="nums">${q.nums.map(n=>`<span class="ball">${n}</span>`).join('')}</div><div class="row">${q.nums.map(()=>'<span class="pb"></span>').join('<span class="sep">;</span>')}</div>`;
