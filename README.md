@@ -7,3 +7,5 @@ Trang luyện toán lớp 1 chạy tại https://be-toan.htck.workers.dev.
 - `wrangler.jsonc`: cấu hình Cloudflare Worker `be-toan`.
 
 Mỗi lần đẩy lên nhánh `main`, Cloudflare Workers Builds tự chạy `npx wrangler deploy`.
+
+Cập nhật: kết nối Cloudflare Workers Builds ngày 21/12/2026.
