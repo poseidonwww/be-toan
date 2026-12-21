@@ -824,7 +824,7 @@ function pad(q,s){if(q.k!='w'||s.chk||s.rev||s.sel==null||s.sel<0||locked(s,s.se
   else if(k=='o')keys=[['+','+'],['-','−']].map(([v,t])=>`<button class="key k2" data-key="${v}">${t}</button>`);
   else keys=['Đ','S'].map(x=>`<button class="key k2" data-key="${x}">${x}</button>`);
   return`<div class="pad">${keys.join('')}<button class="key del" data-key="del" aria-label="Xóa">⌫</button></div>`}
-function rPage(){M=ses.max;let p1=0,p2=0;const N=QS.length,dn=QS.filter((q,i)=>filled(q,ses.st[i])).length;const ttl=ses.node!=null?NODES[ses.node].n:'Đề ôn tập cuối kỳ I';
+function rPage(){M=ses.max;{const a=QS[ses.i],sa=ses.st[ses.i];if(a&&a.ord&&!sa.oi&&!sa.v.some(x=>x!=null)){sa.sel=a.ord[0];sa.oi=1}}let p1=0,p2=0;const N=QS.length,dn=QS.filter((q,i)=>filled(q,ses.st[i])).length;const ttl=ses.node!=null?NODES[ses.node].n:'Đề ôn tập cuối kỳ I';
   const qs=QS.map((q,i)=>{const s=ses.st[i],lab=q.part==1?`Câu ${++p1}`:`Bài ${++p2}`;const hd=(q.part==1&&p1==1)||(q.part==2&&p2==1)?`<h3 class="ph2">${q.part==1?'PHẦN I. TRẮC NGHIỆM':'PHẦN II. TỰ LUẬN'}</h3>`:'';const ok=s.res&&s.chk?(s.res.every(Boolean)?' ✅':' ❌'):filled(q,s)?' ✏️':'';
     return`${hd}<article class="card pg${i==ses.i?' act':''}" data-qi="${i}"><div class="qh"><h2>${lab}${ok}</h2></div><p class="q">${F(esc(q.q))}</p>${q.k=='m'&&p1==1&&q.part==1?'<p class="note" style="margin-top:-10px">Khoanh vào chữ cái đặt trước câu trả lời đúng.</p>':''}<div class="qb">${body(q,i==ses.i?s:{...s,sel:null})}</div></article>`}).join('');
   app.innerHTML=`<div class="bar"><button class="nav" data-act="quit">← Bản đồ</button><b style="color:#fff;font-size:20px">${esc(ttl)}</b><button class="nav" style="margin-left:auto" data-act="view">🔢 Làm từng câu</button></div>
