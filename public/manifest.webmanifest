@@ -1,0 +1,17 @@
+{
+  "name": "Bé luyện toán lớp 1",
+  "short_name": "Bé Toán",
+  "description": "Luyện toán lớp 1 cùng nàng tiên cá Ngọc Lam",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2f9be8",
+  "theme_color": "#1f8fe0",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
