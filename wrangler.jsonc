@@ -1,0 +1,11 @@
+{
+  // Cloudflare Worker "be-toan": trang luyện toán (public/) + API đồng bộ (src/worker.js)
+  "name": "be-toan",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./public" },
+  "kv_namespaces": [
+    { "binding": "KV", "id": "3956c48d4aaf499cbc95cff4be9d5044" }
+  ]
+}
