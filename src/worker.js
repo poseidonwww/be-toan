@@ -35,6 +35,10 @@ export default {
     if (bg) return store(req, env, { k: 'bg:' + bg[1], empty: '', type: 'text/plain' }, 3e6,
       (t) => t === 'none' || t.startsWith('data:image/'));
 
+    const im = u.pathname.match(/^\/api\/im\/([A-Z0-9]{6,8})\/([a-z0-9]{1,12})$/);
+    if (im) return store(req, env, { k: 'im:' + im[1] + ':' + im[2], empty: '', type: 'text/plain' }, 1e6,
+      (t) => t === 'none' || t.startsWith('data:image/'));
+
     return new Response('Not found', { status: 404 });
   },
 };
