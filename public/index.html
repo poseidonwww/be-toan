@@ -439,7 +439,7 @@ const G={
    return{k:'w',q:'Viết phép tính thích hợp:',h,slots:sl,d:dd,chk:v=>ck.flatMap(([o,a,op,b,c])=>{const ok=eqOk(v.slice(o,o+4),a,op,b,c);return[ok,ok,ok,ok]})}}},
  w_lap:{n:'Lập phép tính từ 3 số',g(){const a=ri(1,Math.floor((M-1)/2)),b=ri(a+1,M-a),c=a+b;const N=[a,b,c].sort((x,y)=>x-y);const want=[[a,'+',b,c],[b,'+',a,c],[c,'-',a,b],[c,'-',b,a]];
    let h=`<div class="nums">${shuf([a,b,c]).map(x=>`<span class="ball">${x}</span>`).join('')}<span class="ball" style="background:var(--vio);color:#fff">+</span><span class="ball" style="background:var(--vio);color:#fff">−</span></div><div class="rows">`;const sl=[];
-   want.forEach((w,i)=>{h+=eqH(i*4);sl.push(...eqS(...w))});h+='</div>';
+   want.forEach((w,i)=>{h+=eqH(i*4);sl.push(...eqS(...w))});h+='</div>';sl.forEach(x=>x.ch=x.s=='n'?N:['+','-']);
    return{k:'w',q:'Lập các phép tính đúng từ các số và dấu sau:',h,slots:sl,chk:v=>{const seen=new Set(),out=[];for(let i=0;i<4;i++){const r=v.slice(i*4,i*4+4);const key=r.join(',');const ns=[r[0],r[2],r[3]].slice().sort((x,y)=>x-y);
      let ok=ns.join()==N.join()&&(r[1]=='+'?r[0]+r[2]===r[3]:r[1]=='-'?r[0]-r[2]===r[3]:false)&&!seen.has(key);seen.add(key);out.push(ok,ok,ok,ok)}return out}}}},
  w_dem:{n:'Đếm hình',g(){const T=[['tròn','c'],['vuông','s'],['tam giác','t'],['chữ nhật','r']];const cnt=T.map(()=>ri(1,4));const cells=shuf([...Array(18).keys()]);const COL=['#ff6b4a','#2f9be8','#ffb020','#7c5cff','#1fae5b','#ff6fb5'];let k=0,svg='';
@@ -798,8 +798,9 @@ function body(q,s){
   const LN=q.L.map((_,i)=>{const j=s.rev?q.ans[i]:s.v[i];return j==null?null:[i,j,PC[i],!s.rev&&s.res&&(s.chk||s.retry&&s.res[i])&&!s.res[i]?1:0]}).filter(Boolean);
   return`<div class="pairs" data-ln='${JSON.stringify(LN)}'><div>${q.L.map((x,i)=>{const j=s.rev?q.ans[i]:s.v[i];const c=[s.pl===i?'on':'',!s.rev&&s.res&&(s.chk||s.retry&&s.res[i])?(s.res[i]?'ok':'no'):''].join(' ');return`<button class="pl ${c}" data-pl="${i}" ${j!=null?`style="--pc:${PC[i]}"`:''}>${F(esc(x))}</button>`}).join('')}</div>
    <div>${q.R.map((x,j)=>{const i=(s.rev?q.ans:s.v).indexOf(j);return`<button class="pr" data-pr="${j}" ${i>=0?`style="--pc:${PC[i]}"`:''}>${F(esc(x))}</button>`}).join('')}</div></div><p class="note">Kéo từ ô bên trái sang ô bên phải để nối (hoặc bấm ô trái rồi bấm ô phải). Bấm lại ô trái để bỏ nối.</p>`}
-function pad(q,s){if(q.k!='w'||s.chk||s.rev||s.sel==null||s.sel<0||locked(s,s.sel))return'';const k=q.slots[s.sel].s;let keys;
-  if(k=='n')keys=[...Array(M+1).keys()].map(n=>`<button class="key" data-key="${n}">${n}</button>`);
+function pad(q,s){if(q.k!='w'||s.chk||s.rev||s.sel==null||s.sel<0||locked(s,s.sel))return'';const k=q.slots[s.sel].s,ch=q.slots[s.sel].ch;let keys;
+  if(ch)keys=ch.map(x=>`<button class="key ${k=='o'?'k2':''}" data-key="${x}">${x=='-'?'−':x}</button>`);
+  else if(k=='n')keys=[...Array(M+1).keys()].map(n=>`<button class="key" data-key="${n}">${n}</button>`);
   else if(k=='c')keys=['>','<','='].map(x=>`<button class="key k2" data-key="${x}">${E(x)}</button>`);
   else if(k=='o')keys=[['+','+'],['-','−']].map(([v,t])=>`<button class="key k2" data-key="${v}">${t}</button>`);
   else keys=['Đ','S'].map(x=>`<button class="key k2" data-key="${x}">${x}</button>`);
@@ -1137,7 +1138,7 @@ function syncHtml(){const link=`${API}/#g=${S.fam}`;
 function drawQR(){const el=document.getElementById('qr');if(!el||!S.fam)return;const go=()=>{try{el.innerHTML='';new QRCode(el,{text:`${API}/#g=${S.fam}`,width:170,height:170})}catch(e){}};
   if(window.QRCode)go();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=go;document.head.appendChild(sc)}}
 
-function setKey(val){const q=QS[ses.i],s=ses.st[ses.i];if(q.k!='w'||s.chk||s.rev||s.sel==null||s.sel<0||locked(s,s.sel))return;
+function setKey(val){const q=QS[ses.i],s=ses.st[ses.i];if(q.k!='w'||s.chk||s.rev||s.sel==null||s.sel<0||locked(s,s.sel))return;{const ch=q.slots[s.sel].ch;if(ch&&val!='del'&&!ch.map(String).includes(String(val)))return}
   if(val=='del'){s.v[s.sel]=null}else{s.v[s.sel]=q.slots[s.sel].s=='n'?+val:val;const n=q.slots.length;for(let k=1;k<=n;k++){const j=(s.sel+k)%n;if(s.v[j]==null&&!locked(s,j)){s.sel=j;break}}}
   s.msg=null;S.cur=ses;save();render()}
 function act(a){const s=ses&&ses.st[ses.i];
